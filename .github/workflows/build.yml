@@ -1,0 +1,33 @@
+name: Release
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+  
+permissions:
+  id-token: write
+  contents: write
+  packages: write
+  
+jobs:
+  release:
+    runs-on: [ ubuntu-latest ]
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          new_version=3.22
+          echo $new_version > test/version
+          git config --global user.email "santoshbhardwaj217@outlook.com"
+          git config --global user.name "santoshbhardwaj217"
+          git branch --set-upstream-to=origin/$BRANCH_NAME
+          git add test/version
+          git commit -m "updating version"
+          git push
